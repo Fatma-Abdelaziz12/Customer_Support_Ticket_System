@@ -185,7 +185,8 @@ public class GuiTest {
         if (shotDir == null) {
             return;
         }
-        Thread.sleep(300);
+        // Let transient notification toasts finish so saved visual-review captures show the UI itself.
+        Thread.sleep(3800);
         edt(() -> {
             try {
                 BufferedImage img = new BufferedImage(frame.getWidth(), frame.getHeight(), BufferedImage.TYPE_INT_RGB);
@@ -361,6 +362,13 @@ public class GuiTest {
         go("tickets");
         check(cardCount() == 6, "6 cards shown");
         check(text("countLabel").equals("Showing 6 of 6 tickets"), "count label");
+        TicketDetailsPanel details = get("detailsPanel", TicketDetailsPanel.class);
+        clickPanel("card-6");
+        check(edt(() -> details.shownTicketId()) == 6, "ticket details open before filtering");
+        type("searchField", "carol");
+        check(cardCount() == 1 && exists("card-3"), "search replaces the visible ticket set");
+        check(edt(() -> details.shownTicketId()) == null && !exists("detailsCancel"),
+                "hidden ticket details and actions clear with search filters");
         type("searchField", "carol");
         check(cardCount() == 1 && exists("card-3"), "search by customer");
         type("searchField", "#4");

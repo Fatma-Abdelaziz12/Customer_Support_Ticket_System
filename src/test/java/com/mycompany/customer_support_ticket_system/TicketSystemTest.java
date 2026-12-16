@@ -1,6 +1,7 @@
 package com.mycompany.customer_support_ticket_system;
 
 import java.util.Random;
+import java.time.Instant;
 
 /** Plain-Java self-test (the pom has no JUnit). Run its main method; exits 1 on failure. */
 public class TicketSystemTest {
@@ -23,6 +24,7 @@ public class TicketSystemTest {
         testSystemServing();
         testReprioritize();
         testValidation();
+        testElapsedTime();
         System.out.println(checks + " checks, " + failures + " failures");
         if (failures > 0) System.exit(1);
     }
@@ -131,5 +133,15 @@ public class TicketSystemTest {
         check(Priority.fromLevel(0) == null && Priority.fromLevel(4) == null
                 && Priority.fromLevel(2) == Priority.HIGH, "fromLevel");
         check(s.totalWaiting() == 0, "invalid tickets not stored");
+    }
+
+    static void testElapsedTime() {
+        Instant start = Instant.parse("2025-01-01T23:59:30Z");
+        check(TicketService.secondsBetween(start, Instant.parse("2025-01-02T00:00:15Z")) == 45,
+                "elapsed wait crosses midnight accurately");
+        check(TicketService.secondsBetween(start, Instant.parse("2025-01-03T00:00:30Z")) == 86460,
+                "elapsed wait preserves waits longer than one day");
+        check(TicketService.secondsBetween(start, start.minusSeconds(5)) == 0,
+                "future arrival is clamped to zero elapsed time");
     }
 }

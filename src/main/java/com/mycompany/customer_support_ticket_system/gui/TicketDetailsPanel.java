@@ -42,7 +42,7 @@ class TicketDetailsPanel extends RoundedPanel {
         add(sp, BorderLayout.CENTER);
         liveTimer = new Timer(1000, e -> {
             if (liveWait != null && liveTicket != null) {
-                liveWait.setText(TicketService.formatDuration(TicketService.secondsSince(liveTicket.getArrivalTime())));
+                liveWait.setText(TicketService.formatDuration(TicketService.secondsSince(liveTicket.getArrivalInstant())));
             }
         });
         liveTimer.start();
@@ -95,7 +95,7 @@ class TicketDetailsPanel extends RoundedPanel {
         c.add(field("Position in line", value("#" + position + " of " + total
                 + (position > 1 ? "  (" + (position - 1) + " ahead)" : ""))));
         c.add(field("Arrived at", value(t.getArrivalTime().toString())));
-        liveWait = value(TicketService.formatDuration(TicketService.secondsSince(t.getArrivalTime())));
+        liveWait = value(TicketService.formatDuration(TicketService.secondsSince(t.getArrivalInstant())));
         liveWait.setName("detailsWait");
         c.add(field("Waiting for", liveWait));
         c.add(divider());

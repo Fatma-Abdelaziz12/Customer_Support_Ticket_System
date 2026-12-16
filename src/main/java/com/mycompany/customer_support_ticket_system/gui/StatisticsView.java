@@ -196,7 +196,7 @@ class StatisticsView extends JPanel implements View {
         avgWaiting.setText(s.waitingCount() == 0 ? "-" : TicketService.formatDuration(s.averageWaitingSeconds()));
         Ticket oldest = s.oldestWaiting();
         longest.setText(oldest == null ? "-" : TicketService.formatDuration(
-                TicketService.secondsSince(oldest.getArrivalTime())) + "  (#" + oldest.getId() + ")");
+                TicketService.secondsSince(oldest.getArrivalInstant())) + "  (#" + oldest.getId() + ")");
         avgServed.setText(s.servedCount() == 0 ? "-" : TicketService.formatDuration(s.averageServedWaitSeconds()));
         Ticket next = s.peekNext();
         nextUp.setText(next == null ? "-" : "#" + next.getId() + "  " + next.getCustomerName());

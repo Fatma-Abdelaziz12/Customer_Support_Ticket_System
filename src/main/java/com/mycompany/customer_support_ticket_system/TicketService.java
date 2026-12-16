@@ -1,6 +1,9 @@
 package com.mycompany.customer_support_ticket_system;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -85,7 +88,7 @@ public class TicketService {
             return null;
         }
         LocalTime now = LocalTime.now().withNano(0);
-        long waited = secondsBetween(t.getArrivalTime(), now);
+        long waited = secondsBetween(t.getArrivalInstant(), Instant.now());
         served.add(new ServedRecord(t, now, waited));
         log(ActivityType.SERVED, "Ticket #" + t.getId() + " served (" + t.getCustomerName() + ")");
         fireChanged();
@@ -231,7 +234,7 @@ public class TicketService {
         }
         long sum = 0;
         for (Ticket t : all) {
-            sum += secondsSince(t.getArrivalTime());
+            sum += secondsSince(t.getArrivalInstant());
         }
         return sum / all.length;
     }
@@ -273,14 +276,14 @@ public class TicketService {
         return n.charAt(0) + n.substring(1).toLowerCase();
     }
 
-    /** Seconds from a time of day to now (handles passing midnight). */
-    public static long secondsSince(LocalTime from) {
-        return secondsBetween(from, LocalTime.now());
+    /** Elapsed whole seconds from an arrival instant to now, including multi-day waits. */
+    public static long secondsSince(Instant from) {
+        return secondsBetween(from, Instant.now().truncatedTo(ChronoUnit.SECONDS));
     }
 
-    public static long secondsBetween(LocalTime from, LocalTime to) {
-        long diff = to.toSecondOfDay() - from.toSecondOfDay();
-        return diff < 0 ? diff + 86400 : diff;
+    /** Elapsed whole seconds between two instants; future start times are treated as zero. */
+    public static long secondsBetween(Instant from, Instant to) {
+        return Math.max(0L, Duration.between(from, to).getSeconds());
     }
 
     /** 75 -> "1m 15s", 3700 -> "1h 1m", 12 -> "12s". */

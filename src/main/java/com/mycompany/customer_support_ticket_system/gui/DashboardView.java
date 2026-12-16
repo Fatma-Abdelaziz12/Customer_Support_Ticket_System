@@ -261,7 +261,7 @@ class DashboardView extends JPanel implements View {
             p.add(desc);
             p.add(Box.createVerticalStrut(8));
             JLabel meta = plain("Arrived " + t.getArrivalTime() + "   |   waiting "
-                    + TicketService.formatDuration(TicketService.secondsSince(t.getArrivalTime())),
+                    + TicketService.formatDuration(TicketService.secondsSince(t.getArrivalInstant())),
                     12.5f, Font.PLAIN, Theme.SUBTLE);
             p.add(meta);
             p.add(Box.createVerticalStrut(16));

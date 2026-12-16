@@ -202,9 +202,9 @@ class TicketsView extends JPanel implements View {
 
         countLabel.setText("Showing " + ordered.length + " of " + base.length + " tickets");
 
-        // selection must still exist
+        // Selection must still be visible after the current search and filters.
         boolean selectedExists = false;
-        for (Ticket t : base) {
+        for (Ticket t : ordered) {
             if (selectedId != null && t.getId() == selectedId) {
                 selectedExists = true;
             }
@@ -242,7 +242,7 @@ class TicketsView extends JPanel implements View {
         }
         return new TicketCard(t, ctx.service.positionOf(t.getId()), false,
                 "Arrived " + t.getArrivalTime(),
-                "Waiting " + TicketService.formatDuration(TicketService.secondsSince(t.getArrivalTime())),
+                "Waiting " + TicketService.formatDuration(TicketService.secondsSince(t.getArrivalInstant())),
                 sel, click);
     }
 
